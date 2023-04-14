@@ -4,7 +4,7 @@ class InvokeEngine:
     commands: dict[str, Command]
 ```
 
-In the follow examples we will assume the following:
+In the following examples we will assume the following:
 ```py
 engine = InvokeEngine()
 ```
@@ -90,25 +90,45 @@ cmd, *_ = engine.parse(...)
 ## `Command`
 ```py
 class Command:
-    func: callable
+    func: callable # The function or method that was transformed into a Command.
     name: str
-    aliases: list[str]
-    requires: dict[str, bool]
-    injections: dict[str, any]
-    children: dict[str, "Command"]
+    aliases: list[str] 
+    requires: dict[str, bool] # The requirements for the command, this can be accessed for custom tests.
+    injections: dict[str, any] # Objects that will be injected into the command as kwargs.
+    children: dict[str, Command] # Similar to engine.commands; Lists the subcommands attached to a command.
     helptext: str = None
 ```
 
 You will generally only create `Command` objects with either the `@engine.command` decorator, or the `@command.subcommand` decorator.
 
+In the following examples we will assume the following:
+```py
+@engine.command
+def greet(user: str):
+    ...
+```
 ---
 
 ### `.subcommand`
 ```py
-cmd.subcommand(
+greet.subcommand(
         self,
         func: Union[callable, "Command", meta] = None,
         name: str = None,
         aliases: list[str] = None,
     ) -> Command
 ```
+
+---
+
+### `.requires`
+```py
+@engine.command
+@meta.requires(req1=True, req2=True)
+def greet(...):
+    ...
+
+assert greet.requires == {"req1": True, "req2": True}
+```
+Sets requirements for a command. These can be arbitrary, although the requirements "command" and "engine" will automatically inject the associated object into the command as a keyword argument.
+
