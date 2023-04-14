@@ -179,7 +179,8 @@ def help(command):
     print(command.helptext)
 ```
 If you want to automatically pass an engine in, please look at [meta.inject](#inject).
-</detail>
+
+</details>
 
 
 ---
