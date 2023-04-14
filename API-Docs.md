@@ -122,30 +122,12 @@ greet.subcommand(
 ---
 
 ### `.requires`
-```py
-@engine.command
-@meta.requires(req1=True, req2=True)
-def greet(...):
-    ...
-
-assert greet.requires == {"req1": True, "req2": True}
-```
-You can use the `meta` class to insert requirements for a command. These can be arbitrary, although the requirements "command" and "engine" will automatically inject the associated object into the command as a keyword argument.
+The requirements of a command. See [meta.require](#require) for setting requirements.
 
 ---
 
 ### `.injections`
-```py
-var = 10
-
-@engine.command
-@meta.inject(num=var)
-def greet(num):
-    return num
-
-assert greet() == 10 # True
-```
-You can use the `meta` class to inject objects into the command. The argument in the command needs to match the parameter in the inject statement.
+The objects that will be injected into a command. See [meta.inject](#inject) for setting injections.
 
 ---
 
@@ -157,3 +139,60 @@ class meta:
     func: callable = None
     helptext: str = ""
 ```
+The `meta` class allows you to inject metadata about a command into the command's callable.
+
+---
+
+### `.require`
+```py
+@engine.command
+@meta.requires(req1=True, req2=True)
+def greet(...):
+    ...
+
+assert greet.requires == {"req1": True, "req2": True}
+```
+You can use the `meta` class to insert requirements for a command.
+Arbitrary data can be passed without issue.
+Requiring `command=True` will automatically inject the command into the command's callable.
+Requiring `engine=True` will require an engine to be passed as a keyword argument, and will throw an `EngineRequired` exception if it isn't fulfilled.
+
+<details>
+<summary>Requiring a Command</summary>
+
+```py
+@engine.command
+@meta.require(command=True) # The command will automatically be injected.
+def help(command):
+    print(command.helptext)
+```
+
+</detail>
+
+<details>
+<summary>Requiring an Engine</summary>
+
+```py
+@engine.command
+@meta.require(engine=True) # Sets requiring an engine, the engine will need to be manually passed.
+def help(command):
+    print(command.helptext)
+```
+If you want to automatically pass an engine in, please look at [meta.inject](#inject).
+</detail>
+
+
+---
+
+### `.inject`
+```py
+var = 10
+
+@engine.command
+@meta.inject(num=var)
+def greet(num):
+    return num
+
+assert greet() == 10 # True
+```
+You can use the `meta` class to inject objects into the command's callable. The argument in the callable needs to match the parameter in the inject statement.
