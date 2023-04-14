@@ -45,7 +45,7 @@ def greet(user: str):
 def greet(user: str):
     ...
 
-assert greet.name == "welcome" # True
+assert greet.name == "welcome"
 ```
 </details>
 
@@ -57,8 +57,8 @@ assert greet.name == "welcome" # True
 def greet(user: str):
     ...
 
-assert greet.name == "greet" # True
-assert greet.aliases == ["welcome", "hello"] # True
+assert greet.name == "greet"
+assert greet.aliases == ["welcome", "hello"]
 ```
 </details>
 
@@ -85,6 +85,51 @@ cmd, args, cs = engine.parse(...)
 # if you don't need any arguments or the callstack
 cmd, *_ = engine.parse(...)
 ```
+
+Examples:
+
+<details>
+<summary>Parse Single Command</summary>
+
+```py
+
+@engine.command
+def greet(user: str) -> str:
+    return f"Hello {user}!"
+
+cmd, args, _ engine.parse(["greet", "iRedSC"])
+
+result = cmd(*args)
+
+assert result == "Hello iRedSC!"
+```
+
+</details>
+
+<details>
+<summary>Parse Subcommand</summary>
+
+```py
+
+@engine.command
+def greet(user: str) -> str:
+    return f"Hello {user}!"
+
+@greet.subcommand
+def many(*users: str) -> str:
+    return f"Hello {', '.join(users)}!"
+
+cmd, args, _ engine.parse(["greet", "many", "iRedSC", "Blibs"])
+result = cmd(*args)
+assert result == "Hello iRedSC, Blibs!"
+
+cmd, args, _ engine.parse(["greet", "Blibs"])
+result = cmd(*args)
+assert result == "Hello Blibs!"
+```
+
+</details>
+
 ---
 
 ## `Command`
@@ -167,7 +212,7 @@ def help(command):
     print(command.helptext)
 ```
 
-</detail>
+</details>
 
 <details>
 <summary>Requiring an Engine</summary>
@@ -194,6 +239,63 @@ var = 10
 def greet(num):
     return num
 
-assert greet() == 10 # True
+assert greet() == 10
 ```
 You can use the `meta` class to inject objects into the command's callable. The argument in the callable needs to match the parameter in the inject statement.
+
+---
+
+## `string_to_args`
+```py
+string_to_args(string: str) -> list[str, int, float, list]
+```
+Invokify has a simple string parser that will return a list of values, keeping things like "quoted strings" intact.
+
+<details>
+<summary>Words</summary>
+
+```py
+user_input = "simple test string"
+
+result = string_to_args(user_input)
+
+assert result == ["simple", "test", "string"]
+```
+
+</details>
+<details>
+<summary>Numbers</summary>
+
+```py
+user_input = "5 5.67 -76 -34.5 .5 9."
+
+result = string_to_args(user_input)
+
+assert result == [5, 5.67, -76, -34.5, 0.5, 9.0]
+```
+
+</details>
+<details>
+<summary>Quoted Strings</summary>
+
+```py
+user_input = 'here are "some quoted strings"'
+
+result = string_to_args(user_input)
+
+assert result == ["here", "are", "some quoted strings"]
+```
+
+</details>
+<details>
+<summary>Lists</summary>
+
+```py
+user_input = "here is [a, list of, values]"
+
+result = string_to_args(user_input)
+
+assert result == ["here", "is", ["a", "list of", "values"]]
+```
+
+</details>
