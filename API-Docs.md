@@ -37,7 +37,7 @@ cmd, *_ = engine.parse(...)
 ```
 ---
 
-# `Command`
+## `Command`
 ```py
 class Command:
     func: callable
