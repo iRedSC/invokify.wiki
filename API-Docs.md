@@ -130,5 +130,30 @@ def greet(...):
 
 assert greet.requires == {"req1": True, "req2": True}
 ```
-Sets requirements for a command. These can be arbitrary, although the requirements "command" and "engine" will automatically inject the associated object into the command as a keyword argument.
+You can use the `meta` class to insert requirements for a command. These can be arbitrary, although the requirements "command" and "engine" will automatically inject the associated object into the command as a keyword argument.
 
+---
+
+### `.injections`
+```py
+var = 10
+
+@engine.command
+@meta.inject(num=var)
+def greet(num):
+    return num
+
+assert greet() == 10 # True
+```
+You can use the `meta` class to inject objects into the command. The argument in the command needs to match the parameter in the inject statement.
+
+---
+
+## `meta`
+```py
+class meta:
+    requires: dict[str, bool]
+    injections: dict[str, any]
+    func: callable = None
+    helptext: str = ""
+```
