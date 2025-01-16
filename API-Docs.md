@@ -76,7 +76,7 @@ Recursively traverses the engine's command list, and any subcommands until no ma
  
  1. `Command`: The lowest command/subcommand that could be found.
  2. `tuple[any, ...]`: The rest of the list once no more subcommands could be found.
- 3. `tuple[Command, ...`: The callstack; A tuple of the all commands that were traversed. 
+ 3. `tuple[Command, ...]`: The callstack; A tuple of the all commands that were traversed. 
 
 The result can be unpacked like so:
 ```py
@@ -97,7 +97,7 @@ Examples:
 def greet(user: str) -> str:
     return f"Hello {user}!"
 
-cmd, args, _ engine.parse(["greet", "iRedSC"])
+cmd, args, _ = engine.parse(["greet", "iRedSC"])
 
 result = cmd(*args)
 
