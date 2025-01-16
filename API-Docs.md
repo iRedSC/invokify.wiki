@@ -119,11 +119,11 @@ def greet(user: str) -> str:
 def many(*users: str) -> str:
     return f"Hello {', '.join(users)}!"
 
-cmd, args, _ engine.parse(["greet", "many", "iRedSC", "Blibs"])
+cmd, args, _ = engine.parse(["greet", "many", "iRedSC", "Blibs"])
 result = cmd(*args)
 assert result == "Hello iRedSC, Blibs!"
 
-cmd, args, _ engine.parse(["greet", "Blibs"])
+cmd, args, _ = engine.parse(["greet", "Blibs"])
 result = cmd(*args)
 assert result == "Hello Blibs!"
 ```
